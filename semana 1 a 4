@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITIL 4 - Análisis Integral Académico</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Lexend:wght@400;700&display=swap');
+
+        :root {
+            --color-s1: #3b82f6; /* Azul Corporativo */
+            --color-s2: #f59e0b; /* Dorado Valor */
+            --color-s3: #ef4444; /* Rojo Dimensión */
+            --color-s4: #8b5cf6; /* Púrpura Principio */
+            --bg-canvas: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-dark: #0f172a;
+            --text-light: #475569;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-canvas);
+            color: var(--text-dark);
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Contenedor Principal */
+        .canvas {
+            position: relative;
+            width: 1200px;
+            height: 800px;
+            display: grid;
+            grid-template-columns: 1fr 250px 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 40px;
+            padding: 40px;
+            align-items: center;
+        }
+
+        /* Fondo de Conexiones SVG */
+        .svg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .line {
+            fill: none;
+            stroke-width: 3;
+            stroke-dasharray: 8 4;
+            opacity: 0.6;
+        }
+
+        /* Nodo Central */
+        .center-hub {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+            width: 220px;
+            height: 220px;
+            background: var(--card-bg);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 10px solid #e2e8f0;
+            z-index: 10;
+            padding: 20px;
+        }
+
+        .center-hub h1 {
+            font-family: 'Lexend', sans-serif;
+            font-size: 32px;
+            letter-spacing: -1px;
+            color: var(--text-dark);
+            line-height: 1;
+        }
+
+        .center-hub span {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        /* Tarjetas de Contenido */
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            z-index: 5;
+            position: relative;
+            height: 340px; /* Altura fija para simetría */
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e2e8f0;
+            transition: transform 0.3s ease;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-header h2 {
+            font-family: 'Lexend', sans-serif;
+            font-size: 20px;
+            color: var(--text-dark);
+        }
+
+        .badge {
+            font-size: 10px;
+            font-weight: 800;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 50px;
+            text-transform: uppercase;
+        }
+
+        .content-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex-grow: 1;
+        }
+
+        .content-list li {
+            position: relative;
+            padding-left: 20px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-light);
+        }
+
+        .content-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        /* Estilos Específicos por Módulo */
+        .s1 { border-top: 6px solid var(--color-s1); }
+        .s1 .badge { background: var(--color-s1); }
+        .s1 li::before { background: var(--color-s1); }
+
+        .s2 { border-top: 6px solid var(--color-s2); }
+        .s2 .badge { background: var(--color-s2); }
+        .s2 li::before { background: var(--color-s2); }
+
+        .s3 { border-top: 6px solid var(--color-s3); }
+        .s3 .badge { background: var(--color-s3); }
+        .s3 li::before { background: var(--color-s3); }
+
+        .s4 { border-top: 6px solid var(--color-s4); }
+        .s4 .badge { background: var(--color-s4); }
+        .s4 li::before { background: var(--color-s4); }
+
+        /* Cuadrícula Especial para Semana 4 (Principios) */
+        .principles-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .principle-item {
+            background: #f8fafc;
+            padding: 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            border-left: 3px solid var(--color-s4);
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .principle-item span {
+            display: block;
+            font-size: 9px;
+            font-weight: 400;
+            color: var(--text-light);
+        }
+
+        /* Posicionamiento en el Grid */
+        .card-s1 { grid-column: 1; grid-row: 1; }
+        .card-s2 { grid-column: 3; grid-row: 1; }
+        .card-s3 { grid-column: 1; grid-row: 2; }
+        .card-s4 { grid-column: 3; grid-row: 2; }
+
+    </style>
+</head>
+<body>
+
+    <div class="canvas">
+        
+        <!-- Líneas de Conexión -->
+        <svg class="svg-layer">
+            <!-- S1 -->
+            <path d="M 600 400 L 400 200" class="line" stroke="var(--color-s1)" />
+            <!-- S2 -->
+            <path d="M 600 400 L 800 200" class="line" stroke="var(--color-s2)" />
+            <!-- S3 -->
+            <path d="M 600 400 L 400 600" class="line" stroke="var(--color-s3)" />
+            <!-- S4 -->
+            <path d="M 600 400 L 800 600" class="line" stroke="var(--color-s4)" />
+        </svg>
+
+        <!-- Nodo Central -->
+        <div class="center-hub">
+            <span>Marco Global</span>
+            <h1>ITIL 4</h1>
+            <span>Sesiones 1-4</span>
+        </div>
+
+        <!-- Semana 1 -->
+        <div class="card s1 card-s1">
+            <div class="card-header">
+                <h2>Gestión y Calidad</h2>
+                <span class="badge">S01</span>
+            </div>
+            <ul class="content-list">
+                <li><strong>ITSM:</strong> Capacidades organizacionales para habilitar valor al cliente mediante tecnología.</li>
+                <li><strong>Estándares:</strong> Alineación con ISO/IEC 20000 para cumplimiento y excelencia operativa.</li>
+                <li><strong>Certificación:</strong> Ruta profesional desde Foundation hasta ITIL Master.</li>
+                <li><strong>Calidad:</strong> Reducción de errores y mejora continua del servicio final.</li>
+            </ul>
+        </div>
+
+        <!-- Semana 2 -->
+        <div class="card s2 card-s2">
+            <div class="card-header">
+                <h2>Conceptos de Valor</h2>
+                <span class="badge">S02</span>
+            </div>
+            <ul class="content-list">
+                <li><strong>Co-creación:</strong> El valor no se entrega, se crea mediante colaboración proveedor-consumidor.</li>
+                <li><strong>Utilidad:</strong> Funcionalidad que satisface una necesidad (fit for purpose).</li>
+                <li><strong>Garantía:</strong> Nivel de confianza en disponibilidad y seguridad (fit for use).</li>
+                <li><strong>Análisis Porter:</strong> Uso de cadena de valor para ventajas competitivas.</li>
+            </ul>
+        </div>
+
+        <!-- Semana 3 -->
+        <div class="card s3 card-s3">
+            <div class="card-header">
+                <h2>Las 4 Dimensiones</h2>
+                <span class="badge">S03</span>
+            </div>
+            <ul class="content-list">
+                <li><strong>Organización y Personas:</strong> Cultura, roles definidos y competencias del talento humano.</li>
+                <li><strong>Información y Tecnología:</strong> Datos, conocimientos y herramientas necesarias (Software/Hardware).</li>
+                <li><strong>Socios y Proveedores:</strong> Relación con terceros que participan en el diseño y soporte.</li>
+                <li><strong>Flujos de Valor:</strong> Actividades que transforman insumos en resultados eficientes.</li>
+            </ul>
+        </div>
+
+        <!-- Semana 4 - COMPACTA Y PAREJA -->
+        <div class="card s4 card-s4">
+            <div class="card-header">
+                <h2>Principios Rectores</h2>
+                <span class="badge">S04</span>
+            </div>
+            <p style="font-size: 11px; color: var(--text-light); margin-bottom: 10px;">Recomendaciones universales para adoptar ITIL 4:</p>
+            <div class="principles-grid">
+                <div class="principle-item">1. Valor<span>Foco en el cliente.</span></div>
+                <div class="principle-item">2. Inicio<span>Donde se está hoy.</span></div>
+                <div class="principle-item">3. Iterar<span>Pequeños pasos.</span></div>
+                <div class="principle-item">4. Colaborar<span>Visibilidad total.</span></div>
+                <div class="principle-item">5. Holístico<span>Ver el sistema.</span></div>
+                <div class="principle-item">6. Simple<span>Menos es más.</span></div>
+                <div class="principle-item" style="grid-column: span 2;">
+                    7. Optimizar y Automatizar
+                    <span>Eficiencia humana antes que máquinas.</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>
